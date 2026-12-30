@@ -1,323 +1,646 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dang Danh Gia Bao | Web, Game Engines, AI &amp; Creative Assets</title>
-  <meta name="description" content="Personal scroll-driven 3D storytelling portfolio of Dang Danh Gia Bao (@vDgb123), a developer from Vung Tau, Vietnam building web apps, game engines, AI workflows, and creative assets." />
-  <meta name="theme-color" content="#ECF4FB" />
+  <title>Dang Danh Gia Bao (@vDgb123) | Systems Developer &amp; AI API Provider</title>
+  <meta name="description" content="Personal WebGL 3D portfolio and AI API marketplace of Dang Danh Gia Bao (@vDgb123) from Vung Tau, Vietnam. Access 24+ AI APIs, C++/Rust/C#/Java/HTML engineering, and interactive web builds." />
+  <meta name="theme-color" content="#050506" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230F172A'/%3E%3Cpath d='M32 10C33.5 23 41 30.5 54 32C41 33.5 33.5 41 32 54C30.5 41 23 33.5 10 32C23 30.5 30.5 23 32 10Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050506'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23FFFFFF' stroke-opacity='0.22' stroke-width='2'/%3E%3Cpath d='M32 10C33.8 23 41 30.2 54 32C41 33.8 33.8 41 32 54C30.2 41 23 33.8 10 32C23 30.2 30.2 23 32 10Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Fixed full-viewport 3D cel-shaded storytelling canvas -->
-  <canvas id="story-canvas" aria-hidden="true"></canvas>
+  <!-- Fixed full-viewport live monochrome WebGL 3D canvas -->
+  <canvas id="webgl-canvas" aria-hidden="true"></canvas>
 
-  <!-- Soft atmospheric backdrop washes -->
-  <div class="ambient-wash" aria-hidden="true"></div>
+  <!-- Mobile top bar (shown <= 960px only) -->
+  <header class="mobile-topbar" aria-label="Mobile navigation bar">
+    <a class="brand" href="#hero" aria-label="vDgb123 Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+          <path d="M12 2C12.9 7.8 16.2 11.1 22 12C16.2 12.9 12.9 16.2 12 22C11.1 16.2 7.8 12.9 2 12C7.8 11.1 11.1 7.8 12 2Z" />
+        </svg>
+      </span>
+      <span class="brand-text">vDgb123</span>
+    </a>
 
-  <!-- Single-line Liquid Glass × Cartoon Modern top navigation -->
-  <header class="site-header" id="site-header">
-    <nav class="nav-pill" aria-label="Primary navigation">
-      <a class="brand" href="#origin" aria-label="Dang Danh Gia Bao home">
+    <div class="mobile-topbar-actions">
+      <span class="mobile-theme-slot" aria-hidden="true"></span>
+      <button
+        class="mobile-drawer-btn"
+        id="nav-drawer-toggle"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-controls="sidebar"
+        aria-expanded="false"
+      >
+        <svg class="icon-menu" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile drawer backdrop scrim -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+  <!-- Unified Fixed 240px Left Liquid Glass Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div class="sidebar-head">
+      <a class="brand" href="#hero" aria-label="vDgb123 Overview">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-            <path d="M12 2C12.8 7.8 16.2 11.2 22 12C16.2 12.8 12.8 16.2 12 22C11.2 16.2 7.8 12.8 2 12C7.8 11.2 11.2 7.8 12 2Z" />
+            <path d="M12 2C12.9 7.8 16.2 11.1 22 12C16.2 12.9 12.9 16.2 12 22C11.1 16.2 7.8 12.9 2 12C7.8 11.1 11.1 7.8 12 2Z" />
           </svg>
         </span>
         <span class="brand-text">vDgb123</span>
       </a>
-
-      <ul class="nav-links">
-        <li><a href="#origin" data-nav="origin">Origin</a></li>
-        <li><a href="#web" data-nav="web">Web</a></li>
-        <li><a href="#engines" data-nav="engines">Engines &amp; AI</a></li>
-        <li><a href="#connect" data-nav="connect">Connect</a></li>
-      </ul>
-
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
-        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-        </svg>
-      </button>
-    </nav>
-  </header>
-
-  <!-- Right-side sticky chapter progress rail (desktop) -->
-  <aside class="chapter-rail" aria-label="Story chapters">
-    <div class="rail-track" aria-hidden="true">
-      <div class="rail-fill" id="rail-fill"></div>
+      <span class="brand-meta">Vung Tau · UTC+7</span>
     </div>
-    <button class="rail-dot is-active" type="button" data-target="origin" aria-label="Chapter 01 Origin">
-      <span>01</span>
-    </button>
-    <button class="rail-dot" type="button" data-target="web" aria-label="Chapter 02 Web">
-      <span>02</span>
-    </button>
-    <button class="rail-dot" type="button" data-target="engines" aria-label="Chapter 03 Game Engines">
-      <span>03</span>
-    </button>
-    <button class="rail-dot" type="button" data-target="ai-assets" aria-label="Chapter 04 AI and Assets">
-      <span>04</span>
-    </button>
-    <button class="rail-dot" type="button" data-target="connect" aria-label="Chapter 05 Connect">
-      <span>05</span>
-    </button>
+
+    <div class="sidebar-mid">
+      <div class="sidebar-section-meta">
+        <span class="sidebar-index-label">INDEX</span>
+        <span class="chapter-hud-label" id="chapter-hud-label">01 · OVERVIEW</span>
+      </div>
+
+      <div class="sidebar-nav-shell">
+        <div class="rail-track" aria-hidden="true">
+          <div class="rail-fill" id="rail-fill"></div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Chapters">
+          <a class="nav-item rail-dot is-active" href="#hero" data-nav="hero" data-target="hero">
+            <span class="nav-num">01</span>
+            <span class="nav-label">Overview</span>
+          </a>
+          <a class="nav-item rail-dot" href="#ai-apis" data-nav="ai-apis" data-target="ai-apis">
+            <span class="nav-num">02</span>
+            <span class="nav-label">AI APIs</span>
+          </a>
+          <a class="nav-item rail-dot" href="#stack" data-nav="stack" data-target="stack">
+            <span class="nav-num">03</span>
+            <span class="nav-label">Languages</span>
+          </a>
+          <a class="nav-item rail-dot" href="#work" data-nav="work" data-target="work">
+            <span class="nav-num">04</span>
+            <span class="nav-label">Work</span>
+          </a>
+          <a class="nav-item rail-dot" href="#vibe" data-nav="vibe" data-target="vibe">
+            <span class="nav-num">05</span>
+            <span class="nav-label">Culture</span>
+          </a>
+          <a class="nav-item rail-dot" href="#connect" data-nav="connect" data-target="connect">
+            <span class="nav-num">06</span>
+            <span class="nav-label">Contact</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="sidebar-footer" role="region" aria-label="Viewport and theme controls">
+      <div class="hud-status-row">
+        <span class="hud-dot" aria-hidden="true"></span>
+        <span class="hud-fps" id="webgl-fps">WEBGL2 · 60 FPS</span>
+      </div>
+
+      <div class="hud-controls-row">
+        <button class="hud-btn is-active" id="webgl-orbit-toggle" type="button" aria-pressed="true">Orbit</button>
+        <button class="hud-btn" id="webgl-reset" type="button" aria-label="Reset 3D camera">Reset</button>
+      </div>
+
+      <div class="sidebar-theme-slot" aria-hidden="true"></div>
+    </div>
   </aside>
 
+  <!-- Single Theme Toggle: docks in sidebar footer on desktop, mobile topbar on <= 960px -->
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="true">
+    <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+    </svg>
+    <span class="theme-toggle-text">
+      <span class="label-dark">Dark / Light</span>
+      <span class="label-light">Light / Dark</span>
+    </span>
+  </button>
+
   <main class="story-main">
-    <!-- CHAPTER 01: ORIGIN / HERO (fits 100% inside initial 100dvh viewport) -->
-    <section class="chapter chapter-hero" id="origin" data-chapter="0">
-      <div class="chapter-inner hero-grid">
-        <div class="glass-card hero-card">
-          <span class="status-pill">
-            <span class="pill-spark" aria-hidden="true"></span>
-            Vung Tau · Born May 18, 2008
-          </span>
-          <h1 class="hero-title">Dang Danh<br />Gia Bao</h1>
-          <p class="hero-subtext">
-            Creative builder crafting interactive web experiences, game engines, AI workflows, and original 3D/2D assets.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="https://popplay-club-vn.nguyen-nnt06.chatgpt.site" target="_blank" rel="noopener noreferrer">
-              PopPlay Club VN
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17 17 7M9 7h8v8" />
-              </svg>
-            </a>
-            <a class="btn btn-secondary" href="#connect">Get in Touch</a>
-          </div>
-        </div>
-        <div class="stage-spacer" aria-hidden="true"></div>
-      </div>
-      <a class="scroll-cue" href="#web" aria-label="Scroll to next chapter">
-        <span class="scroll-cue-text">Scroll to explore</span>
-        <span class="scroll-cue-bar" aria-hidden="true"></span>
-      </a>
-    </section>
-
-    <!-- CHAPTER 02: WEB & INTERACTIVE SYSTEMS (right-docked card over left-shifted 3D stage) -->
-    <section class="chapter chapter-web" id="web" data-chapter="1">
-      <div class="chapter-inner web-grid">
-        <div class="stage-spacer" aria-hidden="true"></div>
-        <div class="web-stack">
-          <article class="glass-card feature-card reveal">
-            <div class="card-header-row">
-              <span class="chapter-index">02</span>
-              <span class="live-badge">Live Production</span>
-            </div>
-            <h2 class="section-title">PopPlay Club VN</h2>
-            <p class="section-copy">
-              A live interactive web destination crafted for smooth navigation, bold visual polish, and snappy community experiences across desktop and mobile.
+    <!-- CHAPTER 01: OVERVIEW / HERO (Open floating typography on left, WebGL Torus Knot right) -->
+    <section class="chapter chapter-hero" id="hero" data-chapter="0">
+      <div class="chapter-inner hero-layout">
+        <div class="hero-stage-row">
+          <div class="hero-copy">
+            <p class="hero-eyebrow">Vung Tau, Vietnam · Born May 18, 2008</p>
+            <h1 class="hero-title">Dang Danh<br />Gia Bao</h1>
+            <p class="hero-alias">vDgb · @vDgb123</p>
+            <p class="hero-subtext">
+              Systems developer and AI API provider building interactive 3D web experiences, native tools, and low-latency software.
             </p>
-            <div class="tag-row" aria-label="Project disciplines">
-              <span class="tag">Web</span>
-              <span class="tag">Interactive UI</span>
-              <span class="tag">Live Build</span>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#ai-apis">
+                Explore AI APIs
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </a>
+              <a class="btn btn-secondary" href="https://popplay-club-vn.nguyen-nnt06.chatgpt.site" target="_blank" rel="noopener noreferrer">
+                PopPlay Club VN
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M9 7h8v8" />
+                </svg>
+              </a>
             </div>
-            <a class="btn btn-primary" href="https://popplay-club-vn.nguyen-nnt06.chatgpt.site" target="_blank" rel="noopener noreferrer">
-              Open PopPlay Club
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17 17 7M9 7h8v8" />
-              </svg>
-            </a>
-          </article>
-
-          <div class="companion-row">
-            <article class="glass-card mini-card reveal">
-              <div class="mini-top">
-                <span class="mini-kind">Chrome MV3</span>
-                <span class="mini-accent-dot" aria-hidden="true"></span>
-              </div>
-              <h3 class="mini-title">StreamGlass</h3>
-              <p class="mini-copy">Local-first HLS, DASH, MP4, and MP3 stream engine with ad filtering and clean inspection tools.</p>
-            </article>
-
-            <article class="glass-card mini-card reveal">
-              <div class="mini-top">
-                <span class="mini-kind">Rust · Win32</span>
-                <span class="mini-accent-dot dot-alt" aria-hidden="true"></span>
-              </div>
-              <h3 class="mini-title">ClipHelper</h3>
-              <p class="mini-copy">Offline Vietnamese and English screenshot OCR paired with safe Unicode clipboard typing.</p>
-            </article>
           </div>
+          <div class="hero-stage-spacer" aria-hidden="true"></div>
+        </div>
+
+        <div class="hero-spec-footer">
+          <span class="hero-spec-line">26+ AI APIs · 5 Languages · WebGL2</span>
+          <a class="scroll-cue" href="#ai-apis" aria-label="Scroll to AI APIs">
+            <span>Scroll</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M6 13l6 6 6-6" />
+            </svg>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 03: GAME ENGINES & REAL-TIME CRAFT (bottom-anchored 3-cell asymmetric bento) -->
-    <section class="chapter chapter-engines" id="engines" data-chapter="2">
-      <div class="chapter-inner engines-layout">
-        <div class="engines-stage-head reveal">
-          <span class="chapter-index">03</span>
-          <h2 class="section-title">Game engines built to feel alive.</h2>
+    <!-- CHAPTER 02: AI API MARKETPLACE -->
+    <section class="chapter chapter-apis" id="ai-apis" data-chapter="1">
+      <div class="chapter-inner">
+        <div class="section-head reveal">
+          <span class="chapter-tag">02 · AI APIS</span>
+          <h2 class="section-title">AI API Marketplace</h2>
           <p class="section-copy">
-            From custom rendering loops and cel-shaded math to low-latency audio DSP, every frame is engineered to respond instantly.
+            Direct access to 24+ leading AI models including OpenAI Codex, Antigravity (AGY), DeepSeek, Viettel AI, Muse, Grok, and more.
           </p>
         </div>
 
-        <div class="bento-3">
-          <article class="glass-card bento-cell bento-wide reveal">
-            <div class="bento-icon-wrap" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2 2 7l10 5 10-5-10-5Z" />
-                <path d="m2 17 10 5 10-5M2 12l10 5 10-5" />
-              </svg>
+        <div class="glass-panel api-controls reveal">
+          <div class="api-search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="api-search"
+              class="api-search"
+              type="search"
+              placeholder="Search Codex, AGY, DeepSeek, Viettel AI, Muse, Grok..."
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search AI APIs"
+            />
+          </div>
+
+          <div class="api-controls-right">
+            <div id="api-filters" class="api-filters" role="tablist" aria-label="Filter AI APIs by category">
+              <button class="api-filter is-active" type="button" role="tab" aria-selected="true" data-cat="all">All</button>
+              <button class="api-filter" type="button" role="tab" aria-selected="false" data-cat="frontier">Frontier</button>
+              <button class="api-filter" type="button" role="tab" aria-selected="false" data-cat="coding">Coding</button>
+              <button class="api-filter" type="button" role="tab" aria-selected="false" data-cat="vietnam">Vietnam</button>
+              <button class="api-filter" type="button" role="tab" aria-selected="false" data-cat="multimodal">Multimodal</button>
             </div>
-            <h3 class="bento-title">Game Engine Architecture</h3>
-            <p class="bento-copy">
-              Custom 3D projection, cel-shaded toon shaders, spatial math, physics ticks, and real-time editor pipelines built for crisp visual feedback at 60 FPS.
+            <span id="api-count" class="api-count" aria-live="polite">Showing 26 / 26 APIs</span>
+          </div>
+        </div>
+
+        <div id="api-grid" class="api-grid" aria-live="polite"></div>
+
+        <div class="glass-card api-cta-strip reveal">
+          <p class="api-cta-text">
+            Select models above to assemble your inquiry automatically, then copy and send via phone or Discord.
+          </p>
+          <a class="btn btn-primary" href="#connect">
+            Request Keys &amp; Pricing
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 03: CORE LANGUAGES (Exact 6-column Swiss Bento, 5 languages, zero empty tiles) -->
+    <section class="chapter chapter-stack" id="stack" data-chapter="2">
+      <div class="chapter-inner">
+        <div class="section-head reveal">
+          <span class="chapter-tag">03 · LANGUAGES</span>
+          <h2 class="section-title">Core Languages</h2>
+          <p class="section-copy">
+            Five languages spanning native desktop DSP, game engines, backend systems, and interactive 3D web interfaces.
+          </p>
+        </div>
+
+        <div class="stack-bento">
+          <article class="glass-card stack-card stack-span-3 reveal">
+            <div class="stack-card-head">
+              <span class="stack-index">01</span>
+              <span class="stack-scope">Engines &amp; Native Compute</span>
+            </div>
+            <h3 class="stack-title">C++</h3>
+            <p class="stack-desc">
+              Deterministic memory architecture, custom rendering loops, graphics math, and low-latency native execution.
             </p>
-            <div class="tag-row">
-              <span class="tag">3D Canvas / WebGL</span>
-              <span class="tag">Toon Shaders</span>
-              <span class="tag">Physics Loops</span>
+            <div class="chip-row">
+              <span class="chip">Game Engines</span>
+              <span class="chip">Performance</span>
+              <span class="chip">Native</span>
             </div>
           </article>
 
-          <article class="glass-card bento-cell bento-tinted reveal">
-            <div class="bento-icon-wrap" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 12h3l2-6 4 12 3-8 2 4 2-2h4" />
-              </svg>
+          <article class="glass-card stack-card stack-span-3 reveal">
+            <div class="stack-card-head">
+              <span class="stack-index">02</span>
+              <span class="stack-scope">Audio DSP &amp; Win32 Tools</span>
             </div>
-            <h3 class="bento-title">Real-Time Audio &amp; DSP</h3>
-            <p class="bento-copy">
-              Powering <strong>NotMic</strong>, a Rust and WASAPI desktop engine with live Auto-Tune, 9 Voice FX modes, preamp boost, and a smooth tray workflow.
+            <h3 class="stack-title">Rust</h3>
+            <p class="stack-desc">
+              Memory-safe Windows utilities built on WASAPI real-time audio processing, Win32 system hooks, and offline OCR.
             </p>
+            <div class="chip-row">
+              <span class="chip">WASAPI DSP</span>
+              <span class="chip">Win32</span>
+              <span class="chip">Safety</span>
+            </div>
           </article>
 
-          <article class="bento-cell bento-contrast reveal">
-            <div class="bento-stat">60 FPS</div>
-            <h3 class="bento-title">Performance First</h3>
-            <p class="bento-copy">
-              Zero-bloat binaries, local-first privacy, and predictable rendering with zero unnecessary network overhead.
+          <article class="glass-card stack-card stack-span-2 reveal">
+            <div class="stack-card-head">
+              <span class="stack-index">03</span>
+              <span class="stack-scope">Unity &amp; Tooling</span>
+            </div>
+            <h3 class="stack-title">C#</h3>
+            <p class="stack-desc">
+              Structured Unity gameplay tooling, editor utilities, and clean .NET desktop software.
             </p>
+            <div class="chip-row">
+              <span class="chip">Unity</span>
+              <span class="chip">.NET</span>
+            </div>
+          </article>
+
+          <article class="glass-card stack-card stack-span-2 reveal">
+            <div class="stack-card-head">
+              <span class="stack-index">04</span>
+              <span class="stack-scope">Systems &amp; Modding</span>
+            </div>
+            <h3 class="stack-title">Java</h3>
+            <p class="stack-desc">
+              Object-oriented backend tooling and deep experience across the Minecraft server and modding ecosystem.
+            </p>
+            <div class="chip-row">
+              <span class="chip">JVM</span>
+              <span class="chip">Minecraft Mods</span>
+            </div>
+          </article>
+
+          <article class="glass-card stack-card stack-span-2 stack-last reveal">
+            <div class="stack-card-head">
+              <span class="stack-index">05</span>
+              <span class="stack-scope">WebGL &amp; Interfaces</span>
+            </div>
+            <h3 class="stack-title">HTML</h3>
+            <p class="stack-desc">
+              Semantic web architecture, live WebGL 3D canvases, and minimal Liquid Glass frontends.
+            </p>
+            <div class="chip-row">
+              <span class="chip">WebGL 3D</span>
+              <span class="chip">Liquid Glass</span>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 04: AI SYSTEMS & CREATIVE ASSETS (left-aligned narrative + interactive filter tabs) -->
-    <section class="chapter chapter-ai" id="ai-assets" data-chapter="3">
-      <div class="chapter-inner ai-grid">
-        <div class="ai-content">
-          <div class="reveal">
-            <span class="chapter-index">04</span>
-            <h2 class="section-title">AI tooling &amp; original assets.</h2>
-            <p class="section-copy">
-              I combine intelligent automation with hands-on visual craft to ship systems, emblems, shaders, and interactive worlds that stand out.
-            </p>
-          </div>
-
-          <div class="filter-bar reveal" role="tablist" aria-label="Filter capabilities by discipline">
-            <button class="filter-btn is-active" type="button" role="tab" aria-selected="true" data-filter="all">All</button>
-            <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="web">Web</button>
-            <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="engines">Game Engines</button>
-            <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="ai">AI</button>
-            <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="assets">Assets</button>
-          </div>
-
-          <div class="capability-grid" id="capability-grid">
-            <article class="glass-card cap-card reveal" data-cat="ai">
-              <span class="cap-badge">AI</span>
-              <h3 class="cap-title">AI Workflows &amp; Pipelines</h3>
-              <p class="cap-copy">Local offline OCR, smart automation loops, and creative AI integrations built straight into usable products.</p>
-            </article>
-
-            <article class="glass-card cap-card reveal" data-cat="assets">
-              <span class="cap-badge cap-badge-alt">Assets</span>
-              <h3 class="cap-title">2D / 3D Creative Assets</h3>
-              <p class="cap-copy">Minimalist monochrome emblems, stylized low-poly geometry, crisp UI icon systems, and cartoon shader studies.</p>
-            </article>
-
-            <article class="glass-card cap-card reveal" data-cat="web">
-              <span class="cap-badge">Web</span>
-              <h3 class="cap-title">Scroll-Driven Storytelling</h3>
-              <p class="cap-copy">Tactile Liquid Glass layouts with spring-damped transitions, responsive grids, and interactive 3D canvases.</p>
-            </article>
-
-            <article class="glass-card cap-card reveal" data-cat="engines">
-              <span class="cap-badge cap-badge-alt">Engines</span>
-              <h3 class="cap-title">Interactive Systems</h3>
-              <p class="cap-copy">Custom render loops, input controllers, WebRTC ideas, and native Rust tooling engineered for snappy feel.</p>
-            </article>
-          </div>
+    <!-- CHAPTER 04: WORK -->
+    <section class="chapter chapter-work" id="work" data-chapter="3">
+      <div class="chapter-inner">
+        <div class="section-head reveal">
+          <span class="chapter-tag">04 · WORK</span>
+          <h2 class="section-title">Selected Builds</h2>
+          <p class="section-copy">
+            Production web destinations alongside focused, local-first native Windows and browser tools.
+          </p>
         </div>
-        <div class="stage-spacer" aria-hidden="true"></div>
+
+        <!-- Featured Liquid Glass Showcase: PopPlay Club VN -->
+        <article class="glass-card work-featured reveal">
+          <div class="work-featured-body">
+            <div class="work-meta-row">
+              <span class="micro-tag">Live Production</span>
+              <span class="work-domain">Web Destination</span>
+            </div>
+            <h3 class="work-featured-title">PopPlay Club VN</h3>
+            <p class="work-featured-desc">
+              Live interactive web hub engineered for crisp navigation, fast load performance, and smooth community experiences across desktop and mobile.
+            </p>
+            <div class="chip-row">
+              <span class="chip">Live Site</span>
+              <span class="chip">Interactive UI</span>
+              <span class="chip">Responsive</span>
+            </div>
+            <div class="work-featured-actions">
+              <a class="btn btn-primary" href="https://popplay-club-vn.nguyen-nnt06.chatgpt.site" target="_blank" rel="noopener noreferrer">
+                Visit PopPlay Club VN
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M9 7h8v8" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="work-preview-frame" aria-hidden="true">
+            <div class="preview-bar">
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-url">popplay-club-vn.nguyen-nnt06.chatgpt.site</span>
+            </div>
+            <div class="preview-canvas">
+              <div class="preview-ring"></div>
+              <svg class="preview-star" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                <path d="M12 2C12.9 7.8 16.2 11.1 22 12C16.2 12.9 12.9 16.2 12 22C11.1 16.2 7.8 12.9 2 12C7.8 11.1 11.1 7.8 12 2Z" />
+              </svg>
+              <span class="preview-label">POPPLAY CLUB VN · LIVE</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3-Column Hairline Strip: NotMic, ClipHelper, StreamGlass -->
+        <div class="glass-panel work-strip reveal">
+          <article class="work-strip-cell">
+            <span class="work-kind">Rust · WASAPI</span>
+            <h3 class="work-cell-title">NotMic</h3>
+            <p class="work-cell-desc">
+              Real-time desktop audio engine with live Auto-Tune, 9 Voice FX modes, preamp gain, and lightweight tray control.
+            </p>
+            <div class="chip-row">
+              <span class="chip">Auto-Tune</span>
+              <span class="chip">9 Voice FX</span>
+            </div>
+          </article>
+
+          <article class="work-strip-cell">
+            <span class="work-kind">Rust · Win32</span>
+            <h3 class="work-cell-title">ClipHelper</h3>
+            <p class="work-cell-desc">
+              Offline Vietnamese and English screenshot OCR paired with safe Unicode keyboard clipboard typing.
+            </p>
+            <div class="chip-row">
+              <span class="chip">Offline OCR</span>
+              <span class="chip">Clipboard</span>
+            </div>
+          </article>
+
+          <article class="work-strip-cell">
+            <span class="work-kind">Chrome MV3</span>
+            <h3 class="work-cell-title">StreamGlass</h3>
+            <p class="work-cell-desc">
+              Local-first HLS, DASH, MP4, and MP3 media stream engine with ad filtering and clean manifest inspection.
+            </p>
+            <div class="chip-row">
+              <span class="chip">HLS / DASH</span>
+              <span class="chip">Ad Filter</span>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- CHAPTER 05: CONNECT & IDENTITY -->
-    <section class="chapter chapter-connect" id="connect" data-chapter="4">
-      <div class="chapter-inner connect-layout">
-        <div class="glass-card connect-card reveal">
-          <span class="status-pill pill-center">
-            <span class="pill-spark" aria-hidden="true"></span>
-            Available for creative collaborations
-          </span>
-          <h2 class="connect-title">Let us build something memorable.</h2>
-          <p class="connect-sub">
-            Reach out directly for web builds, game engine experiments, AI prototypes, or custom visual assets.
+    <!-- CHAPTER 05: CULTURE / VIBE (Unified 3-column hairline Liquid Glass panel) -->
+    <section class="chapter chapter-vibe" id="vibe" data-chapter="4">
+      <div class="chapter-inner">
+        <div class="section-head reveal">
+          <span class="chapter-tag">05 · CULTURE</span>
+          <h2 class="section-title">Beyond Code</h2>
+          <p class="section-copy">
+            Piano loops, sandbox building, and personal online identity.
           </p>
+        </div>
 
-          <dl class="dossier-grid">
-            <div class="dossier-item">
-              <dt>Name</dt>
-              <dd>Dang Danh Gia Bao <span class="mono-dim">(@vDgb123)</span></dd>
+        <div class="glass-panel vibe-panel reveal">
+          <!-- Column 1: Piano -->
+          <div class="vibe-col vibe-col-piano">
+            <div class="vibe-col-head">
+              <span class="vibe-kicker">PIANO</span>
+              <span class="micro-tag">Ambient Synth</span>
             </div>
-            <div class="dossier-item">
-              <dt>Date of Birth</dt>
-              <dd>May 18, 2008</dd>
-            </div>
-            <div class="dossier-item">
-              <dt>Hometown</dt>
-              <dd>Vung Tau, Vietnam</dd>
-            </div>
-            <div class="dossier-item dossier-phone">
-              <dt>Phone</dt>
-              <dd class="phone-row">
-                <a class="phone-link" href="tel:+84362927723">0362 927 723</a>
-                <button class="copy-btn" id="copy-phone" type="button" data-phone="0362927723" aria-label="Copy phone number 0362 927 723">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="9" width="13" height="13" rx="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            <h3 class="vibe-title">Piano Favorites</h3>
+
+            <ol class="track-list">
+              <li>
+                <span class="track-num">01</span>
+                <span class="track-name">Golden Brown (Piano)</span>
+              </li>
+              <li>
+                <span class="track-num">02</span>
+                <span class="track-name">Love Story (Piano ver.)</span>
+              </li>
+              <li>
+                <span class="track-num">03</span>
+                <span class="track-name">Love Story x Golden Brown Piano</span>
+              </li>
+            </ol>
+
+            <div class="piano-player">
+              <div class="piano-player-top">
+                <button class="piano-toggle" id="piano-toggle" type="button" aria-pressed="false">
+                  <svg class="piano-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.5v13l11-6.5-11-6.5Z" />
                   </svg>
-                  <span id="copy-phone-label">Copy</span>
+                  <span>Play Piano</span>
                 </button>
-              </dd>
-            </div>
-          </dl>
+                <span class="piano-status" id="piano-status">Muted · Tap to play</span>
+              </div>
 
-          <div class="connect-actions">
-            <a class="btn btn-primary" href="https://github.com/vDgb123" target="_blank" rel="noopener noreferrer">
-              GitHub @vDgb123
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17 17 7M9 7h8v8" />
+              <div class="piano-bars" id="piano-bars" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: Game -->
+          <div class="vibe-col">
+            <div class="vibe-col-head">
+              <span class="vibe-kicker">GAME</span>
+              <svg class="mono-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+                <path d="M12 22V12M21 7l-9 5-9-5" />
               </svg>
-            </a>
-            <a class="btn btn-secondary" href="https://popplay-club-vn.nguyen-nnt06.chatgpt.site" target="_blank" rel="noopener noreferrer">
-              PopPlay Club VN
-            </a>
+            </div>
+            <h3 class="vibe-title">Minecraft</h3>
+            <p class="vibe-desc">
+              Favorite sandbox world for architectural creative builds, redstone systems, and exploring Java server plugins and modding workflows.
+            </p>
+            <div class="chip-row">
+              <span class="chip">Sandbox</span>
+              <span class="chip">Creative Builds</span>
+              <span class="chip">Java Modding</span>
+            </div>
+          </div>
+
+          <!-- Column 3: Identity -->
+          <div class="vibe-col">
+            <div class="vibe-col-head">
+              <span class="vibe-kicker">IDENTITY</span>
+              <span class="micro-tag">SB</span>
+            </div>
+            <h3 class="vibe-title">vDgb</h3>
+
+            <dl class="identity-list">
+              <div class="identity-row">
+                <dt>Discord</dt>
+                <dd>
+                  <span class="mono-val">vDgb_</span>
+                  <span class="micro-tag">SB</span>
+                </dd>
+              </div>
+              <div class="identity-row">
+                <dt>Locket</dt>
+                <dd>
+                  <a class="inline-link" href="https://locket.cam/vdgb1805" target="_blank" rel="noopener noreferrer">locket.cam/vdgb1805</a>
+                </dd>
+              </div>
+              <div class="identity-row">
+                <dt>Hometown</dt>
+                <dd>Vung Tau, Vietnam</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 06: CONTACT & INQUIRY BUILDER (Unified 2-column hairline Liquid Glass panel) -->
+    <section class="chapter chapter-connect" id="connect" data-chapter="5">
+      <div class="chapter-inner">
+        <div class="section-head reveal">
+          <span class="chapter-tag">06 · CONTACT</span>
+          <h2 class="section-title">Direct Contact &amp; Inquiry</h2>
+          <p class="section-copy">
+            Direct channel for AI API keys, model access, and software collaborations.
+          </p>
+        </div>
+
+        <div class="glass-panel connect-panel reveal">
+          <!-- Left Column: Hairline Dossier -->
+          <div class="connect-col">
+            <div class="connect-col-head">
+              <h3 class="connect-subhead">Dossier</h3>
+              <span class="micro-tag">Open for Inquiries</span>
+            </div>
+
+            <dl class="dossier-list">
+              <div class="dossier-row">
+                <dt>Name</dt>
+                <dd>Dang Danh Gia Bao <span class="mono-muted">(@vDgb123)</span></dd>
+              </div>
+              <div class="dossier-row">
+                <dt>Born</dt>
+                <dd>May 18, 2008</dd>
+              </div>
+              <div class="dossier-row">
+                <dt>Location</dt>
+                <dd>Vung Tau, Vietnam</dd>
+              </div>
+              <div class="dossier-row">
+                <dt>Phone</dt>
+                <dd class="copy-line">
+                  <a class="contact-link" href="tel:+84362927723">+84 362 927 723</a>
+                  <button class="copy-btn" id="copy-phone" type="button" data-copy="+84362927723" aria-label="Copy phone number">
+                    <span id="copy-phone-label">Copy</span>
+                  </button>
+                </dd>
+              </div>
+              <div class="dossier-row">
+                <dt>Discord</dt>
+                <dd class="copy-line">
+                  <span class="contact-value">vDgb_</span>
+                  <button class="copy-btn" id="copy-discord" type="button" data-copy="vDgb_" aria-label="Copy Discord handle">
+                    <span id="copy-discord-label">Copy</span>
+                  </button>
+                </dd>
+              </div>
+            </dl>
+
+            <div class="connect-links">
+              <a class="link-btn" href="https://github.com/vDgb123" target="_blank" rel="noopener noreferrer">
+                GitHub
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M9 7h8v8" />
+                </svg>
+              </a>
+              <a class="link-btn" href="https://locket.cam/vdgb1805" target="_blank" rel="noopener noreferrer">
+                Locket
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M9 7h8v8" />
+                </svg>
+              </a>
+              <a class="link-btn" href="https://popplay-club-vn.nguyen-nnt06.chatgpt.site" target="_blank" rel="noopener noreferrer">
+                PopPlay Club VN
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M9 7h8v8" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Monochrome API Inquiry Builder -->
+          <div class="connect-col">
+            <div class="connect-col-head">
+              <h3 class="connect-subhead">API Inquiry Builder</h3>
+              <span class="micro-tag">1-Click Copy</span>
+            </div>
+
+            <label class="sr-only" for="inquiry-summary">Generated AI API Inquiry Message</label>
+            <textarea
+              id="inquiry-summary"
+              class="inquiry-box"
+              rows="9"
+              readonly
+            >Hi Dang Danh Gia Bao (@vDgb123), I would like to inquire about AI API access, pricing, and available models. Contact: +84 362 927 723 / Discord vDgb_.</textarea>
+
+            <div class="inquiry-actions">
+              <button class="btn btn-primary" id="copy-inquiry" type="button">
+                <span id="copy-inquiry-label">Copy Inquiry</span>
+              </button>
+              <a class="btn btn-secondary" href="#ai-apis">Select APIs</a>
+            </div>
           </div>
         </div>
 
         <footer class="site-footer">
-          <span class="mono-dim">Dang Danh Gia Bao · Vung Tau, Vietnam · Scroll-Driven 3D Canvas</span>
+          <span>Dang Danh Gia Bao (@vDgb123) · Vung Tau, Vietnam</span>
+          <span>Monochrome Liquid Glass · WebGL2</span>
         </footer>
       </div>
     </section>
   </main>
 
-  <script src="./scene3d.js" defer></script>
+  <script src="./webgl-scene.js" defer></script>
   <script src="./main.js" defer></script>
 </body>
 </html>
