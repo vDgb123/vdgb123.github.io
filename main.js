@@ -1,1323 +1,541 @@
 /* ==========================================================================
-   Dang Danh Gia Bao (@vDgb123) - Portfolio Interactive Controller (v3)
-   Strict Monochrome Liquid Glass + Fixed 240px Left Sidebar
-   Zero dependencies, zero em-dashes, zero personal email.
+   vDgb123 Portfolio v4 — Controller
+   Scroll-scrubbed WebGL telemetry, 26 AI APIs ledger, 3D language spotlight,
+   audio-reactive ambient piano synth, theme toggle, drawer, and copy buttons.
    ========================================================================== */
 (function () {
   'use strict';
 
+  const APIS = [
+    // 6 Core user-requested models pinned first
+    { id: 'openai-codex', name: 'OpenAI Codex', slug: 'openai/codex-agent', cat: 'coding', core: true, desc: 'Autonomous coding engine for patches, tests, and terminal workflows.' },
+    { id: 'antigravity-agy', name: 'Antigravity (AGY)', slug: 'google/antigravity-agy', cat: 'coding', core: true, desc: 'Agentic IDE runtime for parallel coding, verification, and builds.' },
+    { id: 'deepseek-v3-r1', name: 'DeepSeek V3 & R1', slug: 'deepseek/v3-r1', cat: 'frontier', core: true, desc: 'High-efficiency general chat and chain-of-thought reasoning endpoints.' },
+    { id: 'viettel-ai', name: 'Viettel AI', slug: 'viettel/ai-platform', cat: 'vietnam', core: true, desc: 'Vietnamese-first NLP, speech-to-text, TTS, and OCR with local latency.' },
+    { id: 'muse', name: 'Muse', slug: 'muse/creative-engine', cat: 'multimodal', core: true, desc: 'Multimodal creative and world-generation engine for visual workflows.' },
+    { id: 'xai-grok', name: 'xAI Grok 3 / 4', slug: 'xai/grok-3-4', cat: 'frontier', core: true, desc: 'Real-time knowledge and fast reasoning APIs for deep research.' },
+
+    // Frontier & Reasoning
+    { id: 'openai-gpt', name: 'OpenAI GPT-4o / GPT-5 / o3', slug: 'openai/gpt-5-o3', cat: 'frontier', desc: 'Omni-modal flagship chat, vision, and o3 reasoning family.' },
+    { id: 'google-gemini', name: 'Google Gemini 2.5 Pro & Flash', slug: 'google/gemini-2.5', cat: 'frontier', desc: 'Long-context reasoning and ultra-fast multimodal Flash endpoints.' },
+    { id: 'anthropic-claude', name: 'Anthropic Claude 3.7 / 4', slug: 'anthropic/claude-4', cat: 'frontier', desc: 'Architectural reasoning, nuanced writing, and Claude Code agent API.' },
+    { id: 'meta-llama', name: 'Meta Llama 4', slug: 'meta/llama-4-maverick', cat: 'frontier', desc: 'Open-weights frontier family tuned for high-throughput hosting.' },
+    { id: 'perplexity-sonar', name: 'Perplexity Sonar Pro', slug: 'perplexity/sonar-pro', cat: 'frontier', desc: 'Citation-grounded live web search and synthesis endpoint.' },
+    { id: 'cohere-command', name: 'Cohere Command A', slug: 'cohere/command-a', cat: 'frontier', desc: 'Enterprise RAG, structured tool use, and multilingual retrieval.' },
+    { id: 'kimi-moonshot', name: 'Kimi / Moonshot', slug: 'moonshot/kimi-k2', cat: 'frontier', desc: 'Extended context reasoning for large documents and research.' },
+    { id: 'glm-4', name: 'GLM-4 / Zhipu', slug: 'zhipu/glm-4.5', cat: 'frontier', desc: 'Bilingual general intelligence with strong tool-calling speed.' },
+    { id: 'minimax', name: 'MiniMax', slug: 'minimax/m1', cat: 'frontier', desc: 'Hybrid attention reasoning and long-sequence dialogue APIs.' },
+    { id: 'mistral-large', name: 'Mistral Large', slug: 'mistral/large-latest', cat: 'frontier', desc: 'European flagship model for multilingual reasoning and JSON.' },
+
+    // Coding & Agents
+    { id: 'deepseek-coder', name: 'DeepSeek Coder', slug: 'deepseek/coder-v3', cat: 'coding', desc: 'Repository-scale completion, refactoring, and code synthesis.' },
+    { id: 'qwen-coder', name: 'Qwen3-Coder', slug: 'qwen/qwen3-coder', cat: 'coding', desc: 'Open coding powerhouse covering C++, Rust, C#, Java, and Web.' },
+    { id: 'mistral-codestral', name: 'Mistral Codestral', slug: 'mistral/codestral', cat: 'coding', desc: 'Low-latency fill-in-the-middle code completion endpoint.' },
+    { id: 'cursor-windsurf', name: 'Cursor / Windsurf API', slug: 'ide/agent-bridge', cat: 'coding', desc: 'IDE-compatible agent routing keys for fast editor workflows.' },
+
+    // Vietnam & Regional
+    { id: 'fpt-ai', name: 'FPT.AI', slug: 'fpt/ai-suite', cat: 'vietnam', desc: 'Vietnamese voice synthesis, ASR, document OCR, and chat APIs.' },
+    { id: 'vnpt-ai', name: 'VNPT AI', slug: 'vnpt/smartbot-ocr', cat: 'vietnam', desc: 'Local enterprise chatbot, identity OCR, and language endpoints.' },
+    { id: 'vinbigdata-vigpt', name: 'VinBigData / ViGPT', slug: 'vinbigdata/vigpt', cat: 'vietnam', desc: 'Vietnamese domain LLM optimized for legal and local context.' },
+
+    // Creative & Multimodal
+    { id: 'flux-midjourney', name: 'Flux Pro / Midjourney / Ideogram', slug: 'image/studio-pack', cat: 'multimodal', desc: 'High-resolution image synthesis, typography, and concept art.' },
+    { id: 'sora-veo-kling', name: 'Sora / Veo / Kling / Runway', slug: 'video/gen-suite', cat: 'multimodal', desc: 'Cinematic text-to-video and image-to-video generation endpoints.' },
+    { id: 'elevenlabs-suno', name: 'ElevenLabs / Suno / Whisper', slug: 'audio/voice-music', cat: 'multimodal', desc: 'Natural voice cloning, music synthesis, and fast transcription.' }
+  ];
+
   const root = document.documentElement;
-  const body = document.body;
-  const reducedMotionQuery = window.matchMedia
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
-    : { matches: false };
-  const finePointerQuery = window.matchMedia
-    ? window.matchMedia('(hover: hover) and (pointer: fine)')
-    : { matches: false };
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const themeKey = 'vdgb-theme-v4';
 
-  // Core DOM hooks
   const themeBtn = document.getElementById('theme-toggle');
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-
-  // Sidebar & Mobile Drawer
-  const sidebar = document.getElementById('sidebar') || document.querySelector('.sidebar');
-  const drawerToggleBtn = document.getElementById('nav-drawer-toggle');
-  const sidebarBackdrop = document.querySelector('.sidebar-backdrop');
-  const sidebarLinks = Array.from(document.querySelectorAll('.sidebar-nav a'));
-  const railDots = Array.from(document.querySelectorAll('.rail-dot'));
-  const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+  const mobileThemeBtn = document.getElementById('mobile-theme-toggle');
+  const themeLabel = document.getElementById('theme-label');
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  const drawerBtn = document.getElementById('nav-drawer-toggle');
   const railFill = document.getElementById('rail-fill');
-  const chapterHudLabel = document.getElementById('chapter-hud-label');
-  const chapters = Array.from(document.querySelectorAll('section.chapter[id], .chapter[id]'));
+  const chapterHud = document.getElementById('chapter-hud-label');
+  const navItems = Array.from(document.querySelectorAll('.sidebar-nav a'));
+  const chapters = Array.from(document.querySelectorAll('.chapter'));
   const reveals = Array.from(document.querySelectorAll('.reveal'));
+  const depthEl = document.getElementById('webgl-depth');
+  const fpsEl = document.getElementById('webgl-fps');
+  const orbitBtn = document.getElementById('webgl-orbit-toggle');
+  const resetBtn = document.getElementById('webgl-reset');
 
-  // WebGL Utility Controls (sidebar bottom)
-  const webglFpsEl = document.getElementById('webgl-fps');
-  const orbitToggleBtn = document.getElementById('webgl-orbit-toggle');
-  const resetCameraBtn = document.getElementById('webgl-reset');
-
-  // Chapter 02: AI API Index
   const apiGrid = document.getElementById('api-grid');
   const apiSearch = document.getElementById('api-search');
   const apiFilters = Array.from(document.querySelectorAll('.api-filter'));
-  const apiCountEl = document.getElementById('api-count');
+  const apiCount = document.getElementById('api-count');
+  const selectedStatus = document.getElementById('selected-inline-status');
   const inquirySummary = document.getElementById('inquiry-summary');
 
-  // Chapter 05: Piano Ambient Synthesizer
-  const pianoToggleBtn = document.getElementById('piano-toggle');
-  const pianoStatusEl = document.getElementById('piano-status');
-  const pianoBarsWrap = document.getElementById('piano-bars');
-  const pianoBars = pianoBarsWrap
-    ? Array.from(pianoBarsWrap.querySelectorAll('.eq-bar'))
-    : [];
+  const langRows = Array.from(document.querySelectorAll('.lang-row'));
 
-  // Chapter 06: Direct Contact Copy Buttons
-  const copyPhoneBtn = document.getElementById('copy-phone');
-  const copyPhoneLabel = document.getElementById('copy-phone-label');
-  const copyDiscordBtn = document.getElementById('copy-discord');
-  const copyDiscordLabel = document.getElementById('copy-discord-label');
-  const copyInquiryBtn = document.getElementById('copy-inquiry');
-  const copyInquiryLabel = document.getElementById('copy-inquiry-label');
-
-  // --------------------------------------------------------------------------
-  // Utilities
-  // --------------------------------------------------------------------------
-  function pulseScene(amount) {
-    try {
-      if (window.VDGBScene && typeof window.VDGBScene.pulseBoost === 'function') {
-        window.VDGBScene.pulseBoost(amount);
-      }
-    } catch (_) {
-      // Ignore scene hook failures
-    }
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function setButtonLabel(btn, explicitLabelEl, text) {
-    if (explicitLabelEl) {
-      explicitLabelEl.textContent = text;
-      return;
-    }
-    if (!btn) return;
-    const named = btn.querySelector('.hud-label, .btn-label, [data-label]');
-    if (named) {
-      named.textContent = text;
-      return;
-    }
-    const spans = Array.from(btn.querySelectorAll('span')).filter(
-      (el) =>
-        !el.classList.contains('eq-bar') &&
-        el.getAttribute('aria-hidden') !== 'true' &&
-        el.textContent.trim().length > 0
-    );
-    if (spans.length > 0) {
-      spans[spans.length - 1].textContent = text;
-    } else {
-      btn.textContent = text;
-    }
-  }
-
-  // --------------------------------------------------------------------------
-  // 1. Monochrome Theme Toggle (Dark #050506 / Light #F7F7F8)
-  // --------------------------------------------------------------------------
-  function getInitialTheme() {
-    try {
-      const saved = localStorage.getItem('vdgb-theme');
-      if (saved === 'dark' || saved === 'light') return saved;
-    } catch (_) {
-      // Ignore storage access errors
-    }
-    const attr = root.dataset.theme || root.getAttribute('data-theme');
-    return attr === 'light' ? 'light' : 'dark';
-  }
-
-  function applyTheme(theme, notifyBurst) {
-    const normalized = theme === 'light' ? 'light' : 'dark';
-    const isDark = normalized === 'dark';
-    root.dataset.theme = normalized;
-    root.setAttribute('data-theme', normalized);
-
-    if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#050506' : '#F7F7F8');
-    }
+  // ------------------------------------------------------------------------
+  // 1. Theme Toggle (Default Dark #050506)
+  // ------------------------------------------------------------------------
+  function applyTheme(theme) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    const isDark = next === 'dark';
     if (themeBtn) {
       themeBtn.setAttribute('aria-pressed', String(isDark));
-      themeBtn.setAttribute(
-        'aria-label',
-        isDark ? 'Switch to light mode' : 'Switch to dark mode'
-      );
-      const labelTarget = themeBtn.querySelector('.theme-label, [data-label]');
-      if (labelTarget) {
-        labelTarget.textContent = isDark ? 'Dark' : 'Light';
-      }
+      themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
     }
-
-    try {
-      if (window.VDGBScene && typeof window.VDGBScene.setTheme === 'function') {
-        window.VDGBScene.setTheme(normalized);
-      }
-    } catch (_) {
-      // Ignore scene hook failures
-    }
-    if (notifyBurst) {
-      pulseScene(0.7);
+    if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isDark ? '#050506' : '#F5F5F7');
+    if (window.VDGBScene) {
+      window.VDGBScene.setTheme(next);
+      window.VDGBScene.pulseBoost(0.45);
     }
   }
 
-  applyTheme(getInitialTheme(), false);
+  try {
+    const saved = localStorage.getItem(themeKey);
+    if (saved === 'light' || saved === 'dark') applyTheme(saved);
+    else applyTheme('dark');
+  } catch (_) {
+    applyTheme('dark');
+  }
 
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-      applyTheme(next, true);
-      try {
-        localStorage.setItem('vdgb-theme', next);
-      } catch (_) {
-        // Ignore storage errors
-      }
+  function handleThemeToggle() {
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try { localStorage.setItem(themeKey, next); } catch (_) {}
+  }
+
+  if (themeBtn) themeBtn.addEventListener('click', handleThemeToggle);
+  if (mobileThemeBtn) mobileThemeBtn.addEventListener('click', handleThemeToggle);
+
+  // ------------------------------------------------------------------------
+  // 2. Mobile Drawer
+  // ------------------------------------------------------------------------
+  function setDrawer(open) {
+    if (!sidebar || !backdrop || !drawerBtn) return;
+    sidebar.classList.toggle('is-open', open);
+    backdrop.classList.toggle('is-open', open);
+    drawerBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  if (drawerBtn) {
+    drawerBtn.addEventListener('click', () => {
+      setDrawer(!sidebar.classList.contains('is-open'));
     });
   }
+  if (backdrop) backdrop.addEventListener('click', () => setDrawer(false));
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 960) setDrawer(false); }, { passive: true });
+  navItems.forEach((a) => a.addEventListener('click', () => setDrawer(false)));
 
-  // --------------------------------------------------------------------------
-  // 2. Mobile Left Sidebar Drawer
-  // --------------------------------------------------------------------------
-  function setDrawerOpen(isOpen) {
-    const open = Boolean(isOpen);
-    if (sidebar) sidebar.classList.toggle('is-open', open);
-    if (sidebarBackdrop) sidebarBackdrop.classList.toggle('is-open', open);
-    if (body) body.classList.toggle('nav-open', open);
-    if (drawerToggleBtn) {
-      drawerToggleBtn.setAttribute('aria-expanded', String(open));
-      drawerToggleBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
-    }
-  }
-
-  if (drawerToggleBtn) {
-    setDrawerOpen(false);
-    drawerToggleBtn.addEventListener('click', () => {
-      const currentlyOpen = sidebar
-        ? sidebar.classList.contains('is-open')
-        : body.classList.contains('nav-open');
-      setDrawerOpen(!currentlyOpen);
-    });
-  }
-
-  if (sidebarBackdrop) {
-    sidebarBackdrop.addEventListener('click', () => setDrawerOpen(false));
-  }
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      setDrawerOpen(false);
-    }
-  });
-
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 960 && body.classList.contains('nav-open')) {
-      setDrawerOpen(false);
-    }
-  });
-
-  // --------------------------------------------------------------------------
-  // 3. WebGL Utility HUD (Live FPS, Orbit Toggle, Reset Camera)
-  // --------------------------------------------------------------------------
-  function updateWebglHud() {
-    if (!webglFpsEl) return;
-    let stats = null;
-    try {
-      if (window.VDGBScene && typeof window.VDGBScene.getStats === 'function') {
-        stats = window.VDGBScene.getStats();
-      }
-    } catch (_) {
-      stats = null;
-    }
-
-    if (stats && typeof stats === 'object') {
-      const modeRaw = stats.mode
-        ? String(stats.mode).toUpperCase()
-        : (stats.webgl ? 'WEBGL' : 'CANVAS2D');
-      const fps = Number.isFinite(stats.fps) ? Math.max(0, Math.round(stats.fps)) : 0;
-      webglFpsEl.textContent = fps > 0 ? modeRaw + ' \u00b7 ' + fps + ' FPS' : modeRaw + ' \u00b7 READY';
-    } else {
-      webglFpsEl.textContent = 'WEBGL \u00b7 READY';
-    }
-  }
-
-  updateWebglHud();
-  window.setInterval(updateWebglHud, 500);
-
-  let autoOrbitOn = true;
-  function syncOrbitButton(isOn) {
-    autoOrbitOn = Boolean(isOn);
-    if (!orbitToggleBtn) return;
-    orbitToggleBtn.classList.toggle('is-active', autoOrbitOn);
-    orbitToggleBtn.setAttribute('aria-pressed', String(autoOrbitOn));
-    setButtonLabel(orbitToggleBtn, null, autoOrbitOn ? 'Orbit: On' : 'Orbit: Off');
-  }
-
-  syncOrbitButton(true);
-
-  if (orbitToggleBtn) {
-    orbitToggleBtn.addEventListener('click', () => {
-      let nextState = !autoOrbitOn;
-      try {
-        if (window.VDGBScene && typeof window.VDGBScene.toggleAutoOrbit === 'function') {
-          const result = window.VDGBScene.toggleAutoOrbit();
-          if (typeof result === 'boolean') nextState = result;
-        }
-      } catch (_) {
-        // Fallback to local state
-      }
-      syncOrbitButton(nextState);
-      pulseScene(0.3);
-    });
-  }
-
-  if (resetCameraBtn) {
-    let resetTimer = null;
-    resetCameraBtn.addEventListener('click', () => {
-      try {
-        if (window.VDGBScene && typeof window.VDGBScene.resetCamera === 'function') {
-          window.VDGBScene.resetCamera();
-        }
-      } catch (_) {
-        // Ignore scene errors
-      }
-      pulseScene(0.5);
-      resetCameraBtn.classList.add('is-active');
-      if (resetTimer) window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(() => {
-        resetCameraBtn.classList.remove('is-active');
-      }, 280);
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // 4. Chapter Active State Syncing & Smooth Scroll Progress Hairline
-  // --------------------------------------------------------------------------
-  const CHAPTER_LABELS = {
-    hero: '01 \u00b7 OVERVIEW',
-    'ai-apis': '02 \u00b7 AI APIS',
-    stack: '03 \u00b7 LANGUAGES',
-    work: '04 \u00b7 WORK',
-    vibe: '05 \u00b7 CULTURE',
-    connect: '06 \u00b7 CONTACT'
-  };
-
-  let activeChapterId = chapters[0] ? chapters[0].id : 'hero';
-
-  function matchesTarget(el, id) {
-    const target = el.getAttribute('data-target') || '';
-    const dataNav = el.getAttribute('data-nav') || '';
-    const href = el.getAttribute('href') || '';
-    return target === id || dataNav === id || href === '#' + id;
-  }
-
-  function setActiveChapter(id) {
-    if (!id) return;
-    activeChapterId = id;
-
-    const allNavItems = [...sidebarLinks, ...railDots, ...navLinks];
-    const seen = new Set();
-    allNavItems.forEach((el) => {
-      if (seen.has(el)) return;
-      seen.add(el);
-      const active = matchesTarget(el, id);
-      el.classList.toggle('is-active', active);
-      if (active) {
-        el.setAttribute('aria-current', 'true');
-      } else {
-        el.removeAttribute('aria-current');
-      }
-    });
-
-    if (chapterHudLabel) {
-      chapterHudLabel.textContent = CHAPTER_LABELS[id] || id.toUpperCase();
-    }
-  }
-
-  // Close drawer on sidebar link click + smooth scroll for buttons with data-target
-  sidebarLinks.forEach((link) => {
-    link.addEventListener('click', () => {
-      const targetId =
-        link.getAttribute('data-target') ||
-        (link.getAttribute('href') || '').replace(/^#/, '');
-      if (targetId) {
-        setActiveChapter(targetId);
-      }
-      setDrawerOpen(false);
-    });
-  });
-
-  railDots.forEach((dot) => {
-    if (dot.tagName && dot.tagName.toLowerCase() === 'a') return;
-    dot.addEventListener('click', () => {
-      const targetId = dot.getAttribute('data-target');
-      const targetEl = targetId ? document.getElementById(targetId) : null;
-      if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setActiveChapter(targetId);
-      }
-      setDrawerOpen(false);
-    });
-  });
-
-  if ('IntersectionObserver' in window && chapters.length > 0) {
-    const visibleHeights = new Map();
-    const chapterObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const id = entry.target.id;
-          if (!id) return;
-          if (entry.isIntersecting) {
-            visibleHeights.set(id, Math.max(0, entry.intersectionRect.height));
-          } else {
-            visibleHeights.delete(id);
-          }
-        });
-
-        let bestId = '';
-        let bestHeight = -1;
-        visibleHeights.forEach((height, id) => {
-          if (height > bestHeight) {
-            bestHeight = height;
-            bestId = id;
-          }
-        });
-        if (bestId && bestId !== activeChapterId) {
-          setActiveChapter(bestId);
-        }
-      },
-      {
-        threshold: [0, 0.1, 0.25, 0.4, 0.6, 0.85],
-        rootMargin: '-12% 0px -18% 0px'
-      }
-    );
-    chapters.forEach((ch) => chapterObserver.observe(ch));
-  }
-
-  setActiveChapter(activeChapterId);
-
-  let railTicking = false;
-  function updateRailProgress() {
-    if (railFill) {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const pct = Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
-      railFill.style.height = pct.toFixed(2) + '%';
-    }
-    railTicking = false;
-  }
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!railTicking) {
-        railTicking = true;
-        window.requestAnimationFrame(updateRailProgress);
-      }
-    },
-    { passive: true }
-  );
-  window.addEventListener('resize', () => {
-    if (!railTicking) {
-      railTicking = true;
-      window.requestAnimationFrame(updateRailProgress);
-    }
-  });
-  updateRailProgress();
-
-  // --------------------------------------------------------------------------
-  // 5. Chapter 02: Minimal Monochrome AI API Index (26 Models)
-  // --------------------------------------------------------------------------
-  const CATEGORY_LABELS = {
-    frontier: 'Frontier',
-    coding: 'Coding',
-    vietnam: 'Vietnam',
-    multimodal: 'Multimodal'
-  };
-
-  const API_CATALOG = [
-    // Featured 6 pinned first with quiet "Core" tier label
-    {
-      id: 'openai-codex',
-      name: 'OpenAI Codex',
-      slug: 'openai/codex-agent',
-      category: 'coding',
-      tier: 'Core',
-      desc: 'Autonomous software engineering model tuned for multi-file patches, test generation, and terminal workflows.',
-      tags: ['openai', 'codex', 'agent', 'coding', 'core']
-    },
-    {
-      id: 'antigravity-agy',
-      name: 'Antigravity (AGY)',
-      slug: 'google/antigravity-agy',
-      category: 'coding',
-      tier: 'Core',
-      desc: 'Agentic IDE and orchestration runtime for parallel coding tasks, verification pipelines, and full-stack builds.',
-      tags: ['agy', 'antigravity', 'google', 'agent', 'ide', 'coding', 'core']
-    },
-    {
-      id: 'deepseek-v3-r1',
-      name: 'DeepSeek V3 & R1',
-      slug: 'deepseek/v3-r1',
-      category: 'frontier',
-      tier: 'Core',
-      desc: 'High-efficiency general chat and chain-of-thought reasoning endpoints delivering strong math, logic, and code quality.',
-      tags: ['deepseek', 'v3', 'r1', 'reasoning', 'llm', 'core']
-    },
-    {
-      id: 'viettel-ai',
-      name: 'Viettel AI',
-      slug: 'viettel/ai-platform',
-      category: 'vietnam',
-      tier: 'Core',
-      desc: 'Vietnamese-first NLP, speech-to-text, text-to-speech, OCR, and enterprise assistant APIs hosted with low local latency.',
-      tags: ['viettel', 'vietnam', 'vn', 'ocr', 'speech', 'nlp', 'core']
-    },
-    {
-      id: 'muse',
-      name: 'Muse',
-      slug: 'muse/creative-engine',
-      category: 'multimodal',
-      tier: 'Core',
-      desc: 'Expressive multimodal generation engine built for creative media workflows, ideation, and interactive asset pipelines.',
-      tags: ['muse', 'creative', 'multimodal', 'media', 'core']
-    },
-    {
-      id: 'xai-grok-3-4',
-      name: 'xAI Grok 3 / 4',
-      slug: 'xai/grok-3-4',
-      category: 'frontier',
-      tier: 'Core',
-      desc: 'Fast reasoning and real-time knowledge APIs engineered for deep research, technical analysis, and responsive chat.',
-      tags: ['xai', 'grok', 'grok3', 'grok4', 'reasoning', 'realtime', 'core']
-    },
-    // Frontier LLMs
-    {
-      id: 'openai-gpt-o3',
-      name: 'OpenAI GPT-4o / GPT-5 / o3',
-      slug: 'openai/gpt-5-o3',
-      category: 'frontier',
-      tier: 'Frontier',
-      desc: 'Omni-modal flagship chat, vision, and o3 reasoning family for production assistants and complex automation.',
-      tags: ['openai', 'gpt', 'gpt-4o', 'gpt-5', 'o3', 'reasoning', 'vision']
-    },
-    {
-      id: 'google-gemini-25',
-      name: 'Google Gemini 2.5 Pro & Flash',
-      slug: 'google/gemini-2.5',
-      category: 'frontier',
-      tier: 'Frontier',
-      desc: 'Long-context reasoning and ultra-fast multimodal Flash endpoints suited for large repositories and real-time UX.',
-      tags: ['google', 'gemini', 'pro', 'flash', 'long-context', 'multimodal']
-    },
-    {
-      id: 'anthropic-claude-4',
-      name: 'Anthropic Claude 3.7 / 4 & Claude Code',
-      slug: 'anthropic/claude-4',
-      category: 'frontier',
-      tier: 'Frontier',
-      desc: 'Deep architectural reasoning, nuanced writing, and agentic codebase editing via Claude API and Claude Code.',
-      tags: ['anthropic', 'claude', 'claude-code', 'sonnet', 'opus', 'coding']
-    },
-    {
-      id: 'meta-llama-4',
-      name: 'Meta Llama 4',
-      slug: 'meta/llama-4',
-      category: 'frontier',
-      tier: 'Open',
-      desc: 'Scalable mixture-of-experts open-weight models routed at high throughput for cost-effective production apps.',
-      tags: ['meta', 'llama', 'open-weights', 'moe']
-    },
-    {
-      id: 'perplexity-sonar-pro',
-      name: 'Perplexity Sonar Pro',
-      slug: 'perplexity/sonar-pro',
-      category: 'frontier',
-      tier: 'Search',
-      desc: 'Live web-grounded answer API with inline citations for research copilots, monitoring, and fact checking.',
-      tags: ['perplexity', 'sonar', 'search', 'rag', 'citations']
-    },
-    {
-      id: 'cohere-command-a',
-      name: 'Cohere Command A',
-      slug: 'cohere/command-a',
-      category: 'frontier',
-      tier: 'Enterprise',
-      desc: 'Enterprise-grade retrieval, reranking, and tool-use model optimized for grounded RAG pipelines.',
-      tags: ['cohere', 'command', 'rag', 'enterprise', 'rerank']
-    },
-    {
-      id: 'kimi-moonshot',
-      name: 'Kimi / Moonshot',
-      slug: 'moonshot/kimi',
-      category: 'frontier',
-      tier: 'Context',
-      desc: 'Strong bilingual reasoning and ultra-long document comprehension for dense research and code reviews.',
-      tags: ['kimi', 'moonshot', 'long-context', 'reasoning']
-    },
-    {
-      id: 'glm-4',
-      name: 'GLM-4',
-      slug: 'zhipu/glm-4',
-      category: 'frontier',
-      tier: 'API',
-      desc: 'Fast multilingual chat, tool calling, and structured JSON output endpoints with reliable instruction following.',
-      tags: ['glm', 'glm-4', 'zhipu', 'multilingual', 'tools']
-    },
-    {
-      id: 'minimax',
-      name: 'MiniMax',
-      slug: 'minimax/abab-suite',
-      category: 'frontier',
-      tier: 'Speed',
-      desc: 'Low-latency conversational, roleplay, and long-horizon planning APIs with smooth streaming throughput.',
-      tags: ['minimax', 'abab', 'streaming', 'chat']
-    },
-    {
-      id: 'mistral-large',
-      name: 'Mistral Large',
-      slug: 'mistral/large',
-      category: 'frontier',
-      tier: 'Frontier',
-      desc: 'Multilingual flagship model with strong function calling, JSON schemas, and structured generation.',
-      tags: ['mistral', 'large', 'function-calling', 'europe']
-    },
-    // Coding & Agent APIs
-    {
-      id: 'deepseek-coder',
-      name: 'DeepSeek Coder',
-      slug: 'deepseek/coder',
-      category: 'coding',
-      tier: 'Coding',
-      desc: 'Repository-level completion, refactoring, and algorithm synthesis tuned for low cost per million tokens.',
-      tags: ['deepseek', 'coder', 'code', 'fim', 'refactor']
-    },
-    {
-      id: 'qwen3-coder',
-      name: 'Qwen3-Coder',
-      slug: 'alibaba/qwen3-coder',
-      category: 'coding',
-      tier: 'Coding',
-      desc: 'Agent-ready coding model with strong polyglot coverage across C++, Rust, C#, Java, TypeScript, and Python.',
-      tags: ['qwen', 'qwen3', 'coder', 'alibaba', 'coding']
-    },
-    {
-      id: 'mistral-codestral',
-      name: 'Mistral Codestral',
-      slug: 'mistral/codestral',
-      category: 'coding',
-      tier: 'IDE',
-      desc: 'Ultra-low-latency fill-in-the-middle autocomplete model built for instant editor suggestions and unit tests.',
-      tags: ['mistral', 'codestral', 'fim', 'autocomplete', 'ide']
-    },
-    {
-      id: 'cursor-windsurf-api',
-      name: 'Cursor / Windsurf API',
-      slug: 'ide/cursor-windsurf',
-      category: 'coding',
-      tier: 'IDE',
-      desc: 'Integrated routing endpoints tailored for AI-native editors, fast diff previews, and multi-agent refactors.',
-      tags: ['cursor', 'windsurf', 'ide', 'coding', 'agent']
-    },
-    // Vietnam AI Ecosystem
-    {
-      id: 'fpt-ai',
-      name: 'FPT.AI',
-      slug: 'fpt/ai-suite',
-      category: 'vietnam',
-      tier: 'VN Cloud',
-      desc: 'Vietnamese eKYC, document OCR, natural voice synthesis, and conversational bot APIs for regional products.',
-      tags: ['fpt', 'fpt.ai', 'vietnam', 'vn', 'ocr', 'tts']
-    },
-    {
-      id: 'vnpt-ai',
-      name: 'VNPT AI',
-      slug: 'vnpt/ai-cloud',
-      category: 'vietnam',
-      tier: 'VN Cloud',
-      desc: 'Scalable Vietnamese speech recognition, smart vision, and enterprise automation services with regional routing.',
-      tags: ['vnpt', 'vietnam', 'vn', 'asr', 'vision', 'cloud']
-    },
-    {
-      id: 'vinbigdata-vigpt',
-      name: 'VinBigData / ViGPT',
-      slug: 'vinbigdata/vigpt',
-      category: 'vietnam',
-      tier: 'VN LLM',
-      desc: 'Domain-adapted Vietnamese language models grounded in local culture, law, knowledge, and natural phrasing.',
-      tags: ['vinbigdata', 'vigpt', 'vietnam', 'vn', 'llm', 'vietnamese']
-    },
-    // Multimodal: Image, Video, Audio
-    {
-      id: 'image-flux-mj-ideogram',
-      name: 'Flux Pro / Midjourney / Ideogram',
-      slug: 'vision/flux-mj-ideogram',
-      category: 'multimodal',
-      tier: 'Vision',
-      desc: 'Photoreal visuals, stylized art direction, and crisp rendered typography for product mockups and creative assets.',
-      tags: ['flux', 'midjourney', 'ideogram', 'image', 'vision', 'design']
-    },
-    {
-      id: 'video-sora-veo-kling',
-      name: 'Sora / Veo / Kling / Runway',
-      slug: 'video/sora-veo-kling',
-      category: 'multimodal',
-      tier: 'Video',
-      desc: 'Text-to-video and image-to-video motion pipelines for cinematic previews, reels, and storyboard prototyping.',
-      tags: ['sora', 'veo', 'kling', 'runway', 'video', 'motion']
-    },
-    {
-      id: 'audio-elevenlabs-suno-whisper',
-      name: 'ElevenLabs / Suno / Whisper',
-      slug: 'audio/elevenlabs-suno-whisper',
-      category: 'multimodal',
-      tier: 'Audio',
-      desc: 'Studio-grade voice synthesis, AI music composition, and fast multilingual speech transcription APIs.',
-      tags: ['elevenlabs', 'suno', 'whisper', 'audio', 'voice', 'music', 'stt']
-    }
-  ];
-
-  const selectedApiIds = new Set();
-  let activeCategory = 'all';
+  // ------------------------------------------------------------------------
+  // 3. Scroll-Scrubbed Progress, Chapter Sync & Live Depth Telemetry
+  // ------------------------------------------------------------------------
+  let activeCat = 'all';
   let searchQuery = '';
+  const selectedIds = new Set();
 
-  function updateInquirySummary() {
+  let scrollTicking = false;
+  function updateScrollState() {
+    const scrollY = window.scrollY;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.max(0, Math.min(1, scrollY / max));
+    if (railFill) railFill.style.height = (pct * 100).toFixed(2) + '%';
+
+    chapters.forEach((ch) => {
+      const r = ch.getBoundingClientRect();
+      const cp = Math.max(-1, Math.min(1, -r.top / Math.max(1, r.height)));
+      ch.style.setProperty('--ch-p', cp.toFixed(3));
+    });
+    scrollTicking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(updateScrollState);
+    }
+  }, { passive: true });
+  updateScrollState();
+
+  function setActiveNav(id) {
+    navItems.forEach((a) => {
+      const active = a.getAttribute('data-target') === id;
+      a.classList.toggle('is-active', active);
+      if (active && chapterHud) {
+        const idx = navItems.indexOf(a) + 1;
+        chapterHud.textContent = String(idx).padStart(2, '0') + ' / 06';
+      }
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    const chObs = new IntersectionObserver((entries) => {
+      const top = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (top && top.target.id) setActiveNav(top.target.id);
+    }, { threshold: [0.2, 0.45, 0.7] });
+    chapters.forEach((c) => chObs.observe(c));
+
+    const revObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add('is-visible');
+          revObs.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -24px 0px' });
+    reveals.forEach((el) => revObs.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  // WebGL HUD Controls & Telemetry
+  setInterval(() => {
+    if (!window.VDGBScene) return;
+    const st = window.VDGBScene.getStats();
+    if (fpsEl) fpsEl.textContent = st.mode.toUpperCase() + ' · ' + st.fps + ' FPS';
+    if (depthEl) depthEl.textContent = 'Z -' + st.depthZ.toFixed(1).padStart(4, '0') + 'm';
+  }, 450);
+
+  if (orbitBtn) {
+    orbitBtn.addEventListener('click', () => {
+      if (!window.VDGBScene) return;
+      const on = window.VDGBScene.toggleAutoOrbit();
+      orbitBtn.classList.toggle('is-active', on);
+      orbitBtn.setAttribute('aria-pressed', String(on));
+      orbitBtn.textContent = on ? 'Orbit' : 'Paused';
+    });
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (window.VDGBScene) window.VDGBScene.resetCamera();
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // 4. Calm Monochrome Liquid Glass Pointer Sheen
+  // ------------------------------------------------------------------------
+  if (!reduceMotion && window.matchMedia('(pointer: fine)').matches) {
+    document.addEventListener('pointermove', (e) => {
+      const panel = e.target && e.target.closest ? e.target.closest('.glass-panel') : null;
+      if (!panel) return;
+      const r = panel.getBoundingClientRect();
+      panel.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
+      panel.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+    }, { passive: true });
+  }
+
+  // ------------------------------------------------------------------------
+  // 5. Interactive Language Rows -> 3D CAD Solid Spotlight
+  // ------------------------------------------------------------------------
+  langRows.forEach((row) => {
+    const idx = Number(row.getAttribute('data-lang-idx'));
+    row.addEventListener('pointerenter', () => {
+      if (window.VDGBScene && !Number.isNaN(idx)) window.VDGBScene.focusLanguage(idx);
+    });
+    row.addEventListener('focus', () => {
+      if (window.VDGBScene && !Number.isNaN(idx)) window.VDGBScene.focusLanguage(idx);
+    });
+    row.addEventListener('pointerleave', () => {
+      if (window.VDGBScene) window.VDGBScene.focusLanguage(null);
+    });
+    row.addEventListener('blur', () => {
+      if (window.VDGBScene) window.VDGBScene.focusLanguage(null);
+    });
+  });
+
+  // ------------------------------------------------------------------------
+  // 6. AI API Ledger + Live Inquiry Builder
+  // ------------------------------------------------------------------------
+  function updateInquiry() {
     if (!inquirySummary) return;
-    const selectedModels = API_CATALOG.filter((item) => selectedApiIds.has(item.id));
-    let message = '';
-
-    if (selectedModels.length === 0) {
-      message = [
+    const picked = APIS.filter((a) => selectedIds.has(a.id));
+    if (selectedStatus) {
+      selectedStatus.textContent = picked.length > 0
+        ? picked.length + ' model' + (picked.length > 1 ? 's' : '') + ' selected for your inquiry.'
+        : 'Click + next to any model to include it in your inquiry.';
+    }
+    if (picked.length === 0) {
+      inquirySummary.value = [
         'Hi Dang Danh Gia Bao (@vDgb123),',
         '',
-        'I would like to inquire about AI API pricing, available plans, and key setup.',
-        'Please share details for the models you offer (e.g. OpenAI Codex, Antigravity (AGY), DeepSeek V3 & R1, Viettel AI, Muse, Grok).',
+        'I would like pricing and API key details for your AI API service.',
+        'Models of interest: [select models above or type here]',
+        'Expected usage: [requests / budget per month]',
         '',
         'Contact: Phone +84 362 927 723 / Discord vDgb_'
       ].join('\n');
     } else {
-      const lines = selectedModels.map(
-        (m, idx) => (idx + 1) + '. ' + m.name + ' (' + m.slug + ')'
-      );
-      message = [
+      const lines = picked.map((a, i) => (i + 1) + '. ' + a.name + ' (' + a.slug + ')');
+      inquirySummary.value = [
         'Hi Dang Danh Gia Bao (@vDgb123),',
         '',
-        'I would like pricing, rate limits, and API key details for these ' +
-          selectedModels.length +
-          ' selected model' +
-          (selectedModels.length === 1 ? '' : 's') +
-          ':',
+        'I would like pricing, rate limits, and API keys for these ' + picked.length + ' model(s):',
         ...lines,
         '',
-        'Usage / volume notes: [describe expected monthly requests or use case]',
+        'Expected usage: [describe volume or use case]',
         'Contact: Phone +84 362 927 723 / Discord vDgb_'
       ].join('\n');
     }
-
-    const tag = inquirySummary.tagName ? inquirySummary.tagName.toLowerCase() : '';
-    if (tag === 'textarea' || tag === 'input') {
-      inquirySummary.value = message;
-    } else {
-      inquirySummary.textContent = message;
-    }
   }
 
-  function getFilteredApis() {
-    const q = searchQuery.trim().toLowerCase();
-    return API_CATALOG.filter((item) => {
-      if (activeCategory !== 'all' && item.category !== activeCategory) {
-        return false;
-      }
-      if (!q) return true;
-      const haystack = [
-        item.name,
-        item.slug,
-        item.desc,
-        item.tier,
-        item.category,
-        CATEGORY_LABELS[item.category] || '',
-        item.tags.join(' ')
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.indexOf(q) !== -1;
-    });
-  }
-
-  function updateApiCount(filteredLength) {
-    if (!apiCountEl) return;
-    const selectedSuffix =
-      selectedApiIds.size > 0
-        ? ' \u00b7 ' + selectedApiIds.size + ' selected'
-        : '';
-    apiCountEl.textContent =
-      'Showing ' + filteredLength + ' / ' + API_CATALOG.length + ' APIs' + selectedSuffix;
-  }
-
-  function renderApiGrid() {
+  function renderApis() {
     if (!apiGrid) return;
-    const filtered = getFilteredApis();
-    updateApiCount(filtered.length);
+    const q = searchQuery.trim().toLowerCase();
+    const list = APIS.filter((a) => {
+      const catOk = activeCat === 'all' || a.cat === activeCat;
+      if (!catOk) return false;
+      if (!q) return true;
+      return (a.name + ' ' + a.slug + ' ' + a.desc + ' ' + a.cat).toLowerCase().includes(q);
+    });
 
-    if (filtered.length === 0) {
-      apiGrid.innerHTML =
-        '<div class="api-empty glass-card reveal is-visible">' +
-        '<p class="api-desc">No APIs match your current search. Clear the filter to view all 26 models.</p>' +
-        '<button class="api-select-btn" type="button" data-reset-filters="true">Reset Filters</button>' +
-        '</div>';
+    if (apiCount) apiCount.textContent = list.length + ' / ' + APIS.length;
+    apiGrid.innerHTML = '';
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'api-empty';
+      empty.textContent = 'No matching AI APIs found.';
+      apiGrid.appendChild(empty);
       return;
     }
 
-    apiGrid.innerHTML = filtered
-      .map((item) => {
-        const isSelected = selectedApiIds.has(item.id);
-        const catLabel = CATEGORY_LABELS[item.category] || item.category;
-        const selectedClass = isSelected ? ' is-selected' : '';
-        const btnLabel = isSelected ? '\u2713 Selected' : '+ Select';
+    list.forEach((a, idx) => {
+      const globalIdx = APIS.findIndex((item) => item.id === a.id);
+      const isSel = selectedIds.has(a.id);
+      const row = document.createElement('div');
+      row.className = 'api-row' + (isSel ? ' is-selected' : '');
+      row.setAttribute('data-id', a.id);
 
-        return (
-          '<article class="api-card glass-card reveal is-visible' +
-          selectedClass +
-          '" data-id="' +
-          escapeHtml(item.id) +
-          '" data-cat="' +
-          escapeHtml(item.category) +
-          '">' +
-          '<div class="api-card-top">' +
-          '<h3 class="api-name">' +
-          escapeHtml(item.name) +
-          '</h3>' +
-          '<span class="api-tier">' +
-          escapeHtml(item.tier) +
-          '</span>' +
-          '</div>' +
-          '<p class="api-slug">' +
-          escapeHtml(item.slug) +
-          '</p>' +
-          '<p class="api-desc">' +
-          escapeHtml(item.desc) +
-          '</p>' +
-          '<div class="api-card-foot">' +
-          '<span class="api-cat-tag">' +
-          escapeHtml(catLabel) +
-          '</span>' +
-          '<button class="api-select-btn' +
-          selectedClass +
-          '" type="button" aria-pressed="' +
-          String(isSelected) +
-          '" data-select-id="' +
-          escapeHtml(item.id) +
-          '">' +
-          btnLabel +
-          '</button>' +
-          '</div>' +
-          '</article>'
-        );
-      })
-      .join('');
-  }
+      const info = document.createElement('div');
+      info.className = 'api-row-info';
 
-  function toggleApiSelection(id) {
-    if (!id) return;
-    const isNowSelected = !selectedApiIds.has(id);
-    if (isNowSelected) {
-      selectedApiIds.add(id);
-    } else {
-      selectedApiIds.delete(id);
-    }
+      const head = document.createElement('div');
+      head.className = 'api-row-head';
+      const name = document.createElement('span');
+      name.className = 'api-name';
+      name.textContent = a.name;
+      head.appendChild(name);
+      if (a.core) {
+        const core = document.createElement('span');
+        core.className = 'api-core';
+        core.textContent = 'Core';
+        head.appendChild(core);
+      }
 
-    if (apiGrid) {
-      const card = apiGrid.querySelector('.api-card[data-id="' + id + '"]');
-      if (card) {
-        card.classList.toggle('is-selected', isNowSelected);
-        const btn = card.querySelector('.api-select-btn');
-        if (btn) {
-          btn.classList.toggle('is-selected', isNowSelected);
-          btn.setAttribute('aria-pressed', String(isNowSelected));
-          btn.textContent = isNowSelected ? '\u2713 Selected' : '+ Select';
+      const slug = document.createElement('span');
+      slug.className = 'api-slug';
+      slug.textContent = a.slug;
+
+      const desc = document.createElement('p');
+      desc.className = 'api-desc';
+      desc.textContent = a.desc;
+
+      info.appendChild(head);
+      info.appendChild(slug);
+      info.appendChild(desc);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'api-select-btn';
+      btn.setAttribute('aria-pressed', String(isSel));
+      btn.setAttribute('aria-label', (isSel ? 'Remove ' : 'Select ') + a.name);
+      btn.textContent = isSel ? 'Selected' : '+';
+      btn.addEventListener('click', () => {
+        if (selectedIds.has(a.id)) selectedIds.delete(a.id);
+        else selectedIds.add(a.id);
+        const nowSel = selectedIds.has(a.id);
+        row.classList.toggle('is-selected', nowSel);
+        btn.setAttribute('aria-pressed', String(nowSel));
+        btn.textContent = nowSel ? 'Selected' : '+';
+        updateInquiry();
+        if (window.VDGBScene) {
+          window.VDGBScene.focusNode(globalIdx >= 0 ? globalIdx : idx);
+          window.VDGBScene.pulseBoost(0.35);
         }
-      }
-    }
+      });
 
-    updateApiCount(getFilteredApis().length);
-    updateInquirySummary();
-    pulseScene(0.4);
-  }
+      row.addEventListener('pointerenter', () => {
+        if (window.VDGBScene) window.VDGBScene.focusNode(globalIdx >= 0 ? globalIdx : idx);
+      });
 
-  if (apiGrid) {
-    apiGrid.addEventListener('click', (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-
-      if (target.closest('[data-reset-filters]')) {
-        searchQuery = '';
-        activeCategory = 'all';
-        if (apiSearch) apiSearch.value = '';
-        apiFilters.forEach((btn) => {
-          const isAll = (btn.getAttribute('data-cat') || '') === 'all';
-          btn.classList.toggle('is-active', isAll);
-          btn.setAttribute('aria-selected', String(isAll));
-        });
-        renderApiGrid();
-        pulseScene(0.25);
-        return;
-      }
-
-      const selectBtn = target.closest('.api-select-btn');
-      if (selectBtn) {
-        const card = selectBtn.closest('.api-card');
-        const id =
-          selectBtn.getAttribute('data-select-id') ||
-          (card ? card.getAttribute('data-id') : '');
-        toggleApiSelection(id);
-        return;
-      }
-
-      if (!target.closest('a, button, input, textarea')) {
-        const card = target.closest('.api-card');
-        if (card) toggleApiSelection(card.getAttribute('data-id'));
-      }
+      row.appendChild(info);
+      row.appendChild(btn);
+      apiGrid.appendChild(row);
     });
   }
 
   if (apiSearch) {
     apiSearch.addEventListener('input', () => {
-      searchQuery = apiSearch.value || '';
-      renderApiGrid();
+      searchQuery = apiSearch.value;
+      renderApis();
     });
   }
-
   apiFilters.forEach((btn) => {
     btn.addEventListener('click', () => {
-      activeCategory = btn.getAttribute('data-cat') || 'all';
-      apiFilters.forEach((other) => {
-        const active = other === btn;
-        other.classList.toggle('is-active', active);
-        other.setAttribute('aria-selected', String(active));
+      activeCat = btn.getAttribute('data-cat') || 'all';
+      apiFilters.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', String(on));
       });
-      renderApiGrid();
-      pulseScene(0.25);
+      renderApis();
+      if (window.VDGBScene) window.VDGBScene.pulseBoost(0.3);
     });
   });
 
-  renderApiGrid();
-  updateInquirySummary();
+  renderApis();
+  updateInquiry();
 
-  // --------------------------------------------------------------------------
-  // 6. Chapter 05: Gentle Web Audio Piano Waltz Synthesizer + 12-Bar EQ
-  // --------------------------------------------------------------------------
-  const PIANO_PROGRESSION = [
-    [52, 59, 64, 67, 71, 67],
-    [48, 55, 60, 64, 67, 71],
-    [43, 50, 55, 59, 62, 67],
-    [47, 54, 59, 63, 66, 63],
-    [45, 52, 57, 60, 64, 71],
-    [48, 55, 60, 64, 67, 72],
-    [52, 59, 64, 67, 76, 71],
-    [50, 57, 62, 66, 69, 66]
-  ];
-
-  function midiToFreq(midi) {
-    return 440 * Math.pow(2, (midi - 69) / 12);
-  }
-
+  // ------------------------------------------------------------------------
+  // 7. Ambient Piano Synth (syncs 12 2D bars + 32 3D WebGL piano bars!)
+  // ------------------------------------------------------------------------
+  const pianoBtn = document.getElementById('piano-toggle');
+  const pianoBtnText = document.getElementById('piano-btn-text');
+  const pianoStatus = document.getElementById('piano-status');
+  const eqBars = Array.from(document.querySelectorAll('#piano-bars .eq-bar'));
   let pianoPlaying = false;
   let audioCtx = null;
-  let masterGain = null;
-  let analyserNode = null;
-  let analyserData = null;
   let noteTimer = null;
-  let eqRafId = null;
-  let barIndex = 0;
-  let stepIndex = 0;
-  const barEnergies = new Float32Array(12);
-  const currentBarHeights = new Float32Array(12);
+  let eqRaf = 0;
+  let chordStep = 0;
+  let eqLevel = 0;
 
-  function setPianoUi(isPlaying, statusText) {
-    if (pianoToggleBtn) {
-      pianoToggleBtn.classList.toggle('is-active', isPlaying);
-      pianoToggleBtn.classList.toggle('is-playing', isPlaying);
-      pianoToggleBtn.setAttribute('aria-pressed', String(isPlaying));
-      pianoToggleBtn.setAttribute(
-        'aria-label',
-        isPlaying ? 'Pause ambient piano visualizer' : 'Play ambient piano visualizer'
-      );
-      setButtonLabel(pianoToggleBtn, null, isPlaying ? 'Pause Piano' : 'Play Piano');
-      const iconPath = pianoToggleBtn.querySelector('svg path');
-      if (iconPath) {
-        iconPath.setAttribute(
-          'd',
-          isPlaying
-            ? 'M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z'
-            : 'M8 5.5v13l11-6.5-11-6.5Z'
-        );
-      }
-    }
-    if (pianoBarsWrap) {
-      pianoBarsWrap.classList.toggle('is-playing', isPlaying);
-    }
-    if (pianoStatusEl && statusText) {
-      pianoStatusEl.textContent = statusText;
-    }
+  const chords = [
+    [220.00, 261.63, 329.63, 392.00], // Am7
+    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+    [196.00, 246.94, 293.66, 392.00], // G
+    [164.81, 196.00, 246.94, 329.63]  // Em7
+  ];
+
+  function playPianoNote(freq, delaySec) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime + delaySec;
+    const osc = audioCtx.createOscillator();
+    const harm = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    harm.type = 'sine';
+    harm.frequency.setValueAtTime(freq * 2, now);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1400, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+    osc.connect(filter);
+    harm.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    harm.start(now);
+    osc.stop(now + 1.6);
+    harm.stop(now + 1.6);
   }
 
-  function resetPianoBars() {
-    for (let i = 0; i < 12; i += 1) {
-      barEnergies[i] = 0;
-      currentBarHeights[i] = 0;
-    }
-    pianoBars.forEach((bar) => {
-      bar.style.height = '';
-      bar.style.opacity = '';
-    });
-  }
-
-  function triggerPianoNote(midi, isBass) {
-    const mappedBar = Math.max(0, Math.min(11, Math.floor(((midi - 43) / 34) * 11)));
-    const boost = isBass ? 0.92 : 0.72 + Math.random() * 0.22;
-    barEnergies[mappedBar] = Math.min(1, barEnergies[mappedBar] + boost);
-    if (mappedBar > 0) barEnergies[mappedBar - 1] = Math.min(1, barEnergies[mappedBar - 1] + boost * 0.48);
-    if (mappedBar < 11) barEnergies[mappedBar + 1] = Math.min(1, barEnergies[mappedBar + 1] + boost * 0.48);
-
-    if (!audioCtx || !masterGain || audioCtx.state !== 'running') return;
-
-    try {
-      const now = audioCtx.currentTime;
-      const freq = midiToFreq(midi);
-      const decay = isBass ? 2.4 : 1.55;
-      const peak = isBass ? 0.26 : 0.16;
-
-      const oscMain = audioCtx.createOscillator();
-      oscMain.type = 'triangle';
-      oscMain.frequency.setValueAtTime(freq, now);
-
-      const oscHarm = audioCtx.createOscillator();
-      oscHarm.type = 'sine';
-      oscHarm.frequency.setValueAtTime(freq * 2, now);
-
-      const harmGain = audioCtx.createGain();
-      harmGain.gain.setValueAtTime(isBass ? 0.16 : 0.12, now);
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(isBass ? 920 : 1650, now);
-      filter.frequency.exponentialRampToValueAtTime(360, now + decay);
-
-      const env = audioCtx.createGain();
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(peak, now + 0.022);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + decay);
-
-      oscMain.connect(filter);
-      oscHarm.connect(harmGain);
-      harmGain.connect(filter);
-      filter.connect(env);
-      env.connect(masterGain);
-
-      oscMain.start(now);
-      oscHarm.start(now);
-      oscMain.stop(now + decay + 0.05);
-      oscHarm.stop(now + decay + 0.05);
-    } catch (_) {
-      // Ignore Web Audio synthesis errors
-    }
-  }
-
-  function stepPianoSequencer() {
-    if (!pianoPlaying) return;
-    const chord = PIANO_PROGRESSION[barIndex];
-    triggerPianoNote(chord[stepIndex], stepIndex === 0);
-    stepIndex += 1;
-    if (stepIndex >= chord.length) {
-      stepIndex = 0;
-      barIndex = (barIndex + 1) % PIANO_PROGRESSION.length;
-    }
-  }
-
-  function animatePianoBars(timestamp) {
+  function animateEq() {
     if (!pianoPlaying) {
-      eqRafId = null;
+      eqBars.forEach((b) => { b.style.height = '18%'; });
+      if (window.VDGBScene) window.VDGBScene.setPianoEnergy(0);
       return;
     }
-
-    let freqAvailable = false;
-    if (analyserNode && analyserData && audioCtx && audioCtx.state === 'running') {
-      try {
-        analyserNode.getByteFrequencyData(analyserData);
-        let sum = 0;
-        for (let i = 0; i < 16; i += 1) sum += analyserData[i];
-        freqAvailable = sum > 20;
-      } catch (_) {
-        freqAvailable = false;
-      }
-    }
-
-    const t = timestamp * 0.0028;
-    const count = Math.min(12, pianoBars.length);
-    for (let i = 0; i < count; i += 1) {
-      barEnergies[i] *= 0.94;
-      const ambientWave =
-        0.34 + 0.2 * Math.sin(t * 1.25 + i * 0.58) + 0.12 * Math.cos(t * 1.9 - i * 0.36);
-      let target = Math.max(barEnergies[i], ambientWave);
-
-      if (freqAvailable) {
-        const bin = Math.min(analyserData.length - 1, i * 2 + 1);
-        const audioLevel = analyserData[bin] / 255;
-        target = Math.max(target, audioLevel * 1.15 + 0.16);
-      }
-
-      target = Math.max(0.25, Math.min(0.95, target));
-      currentBarHeights[i] += (target - currentBarHeights[i]) * 0.26;
-
-      pianoBars[i].style.height = Math.round(currentBarHeights[i] * 100) + '%';
-      pianoBars[i].style.opacity = (0.58 + currentBarHeights[i] * 0.42).toFixed(2);
-    }
-
-    eqRafId = window.requestAnimationFrame(animatePianoBars);
+    const t = performance.now() * 0.004;
+    eqLevel = Math.max(0.28, eqLevel * 0.94);
+    eqBars.forEach((b, i) => {
+      const wave = 0.25 + 0.70 * Math.abs(Math.sin(t + i * 0.45)) * eqLevel;
+      b.style.height = Math.round(wave * 100) + '%';
+    });
+    if (window.VDGBScene) window.VDGBScene.setPianoEnergy(eqLevel);
+    eqRaf = requestAnimationFrame(animateEq);
   }
 
-  function startPiano() {
-    if (pianoPlaying) return;
-    pianoPlaying = true;
-    barIndex = 0;
-    stepIndex = 0;
-    let audioReady = false;
-
-    try {
-      const AudioCtor = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtor) {
-        if (!audioCtx || audioCtx.state === 'closed') {
-          audioCtx = new AudioCtor();
-          masterGain = audioCtx.createGain();
-          masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-
-          const delay = audioCtx.createDelay(0.6);
-          delay.delayTime.setValueAtTime(0.28, audioCtx.currentTime);
-          const feedback = audioCtx.createGain();
-          feedback.gain.setValueAtTime(0.24, audioCtx.currentTime);
-          const wetGain = audioCtx.createGain();
-          wetGain.gain.setValueAtTime(0.22, audioCtx.currentTime);
-
-          analyserNode = audioCtx.createAnalyser();
-          analyserNode.fftSize = 64;
-          analyserData = new Uint8Array(analyserNode.frequencyBinCount);
-
-          masterGain.connect(analyserNode);
-          masterGain.connect(delay);
-          delay.connect(feedback);
-          feedback.connect(delay);
-          delay.connect(wetGain);
-          wetGain.connect(analyserNode);
-          analyserNode.connect(audioCtx.destination);
-        }
-
-        if (audioCtx.state === 'suspended') {
-          const resumePromise = audioCtx.resume();
-          if (resumePromise && typeof resumePromise.catch === 'function') {
-            resumePromise.catch(() => {
-              if (pianoPlaying) {
-                setPianoUi(true, 'Visual Only \u00b7 Audio blocked by browser');
-              }
-            });
-          }
-        }
-
-        if (masterGain && audioCtx) {
-          const now = audioCtx.currentTime;
-          masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-          masterGain.gain.linearRampToValueAtTime(0.14, now + 0.25);
-        }
-        audioReady = true;
-      }
-    } catch (_) {
-      audioReady = false;
+  function setPianoUi(playing) {
+    if (!pianoBtn) return;
+    pianoBtn.setAttribute('aria-pressed', String(playing));
+    const pathEl = pianoBtn.querySelector('svg path');
+    if (pathEl) {
+      pathEl.setAttribute('d', playing ? 'M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z' : 'M8 5.5v13l11-6.5-11-6.5Z');
     }
-
-    setPianoUi(
-      true,
-      audioReady
-        ? 'Playing \u00b7 Ambient Piano Waltz'
-        : 'Visual Only \u00b7 Web Audio unavailable'
-    );
-
-    stepPianoSequencer();
-    noteTimer = window.setInterval(stepPianoSequencer, 340);
-    if (!eqRafId) {
-      eqRafId = window.requestAnimationFrame(animatePianoBars);
-    }
-    pulseScene(0.5);
+    if (pianoBtnText) pianoBtnText.textContent = playing ? 'Pause Piano' : 'Play Ambient Piano';
+    if (pianoStatus) pianoStatus.textContent = playing ? 'Playing' : 'Muted';
   }
 
-  function stopPiano() {
-    pianoPlaying = false;
-    if (noteTimer) {
-      window.clearInterval(noteTimer);
-      noteTimer = null;
-    }
-    if (eqRafId) {
-      window.cancelAnimationFrame(eqRafId);
-      eqRafId = null;
-    }
-
-    try {
-      if (audioCtx && masterGain && audioCtx.state === 'running') {
-        const now = audioCtx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-        masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.16);
-        const ctxRef = audioCtx;
-        window.setTimeout(() => {
-          if (!pianoPlaying && ctxRef && ctxRef.state === 'running') {
-            ctxRef.suspend().catch(() => {});
-          }
-        }, 220);
-      }
-    } catch (_) {
-      // Ignore teardown errors
-    }
-
-    resetPianoBars();
-    setPianoUi(false, 'Muted \u00b7 Tap Play for ambient piano');
-  }
-
-  if (pianoToggleBtn) {
-    setPianoUi(
-      false,
-      pianoStatusEl ? pianoStatusEl.textContent : 'Muted \u00b7 Tap Play for ambient piano'
-    );
-    pianoToggleBtn.addEventListener('click', () => {
+  if (pianoBtn) {
+    pianoBtn.addEventListener('click', () => {
+      pianoPlaying = !pianoPlaying;
+      setPianoUi(pianoPlaying);
       if (pianoPlaying) {
-        stopPiano();
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC && !audioCtx) audioCtx = new AC();
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (_) {}
+        const triggerChord = () => {
+          const notes = chords[chordStep % chords.length];
+          chordStep++;
+          eqLevel = 1.0;
+          notes.forEach((f, idx) => playPianoNote(f, idx * 0.22));
+        };
+        triggerChord();
+        noteTimer = setInterval(triggerChord, 2200);
+        eqRaf = requestAnimationFrame(animateEq);
       } else {
-        startPiano();
+        if (noteTimer) { clearInterval(noteTimer); noteTimer = null; }
+        cancelAnimationFrame(eqRaf);
+        eqLevel = 0;
+        animateEq();
       }
     });
   }
 
-  // --------------------------------------------------------------------------
-  // 7. Chapter 06: Direct Connect Copy Buttons (Clipboard + Fallback)
-  // --------------------------------------------------------------------------
-  async function copyText(text) {
-    const value = String(text || '');
-    if (!value) return false;
-
+  // ------------------------------------------------------------------------
+  // 8. Copy Helpers (Phone, Discord, Inquiry)
+  // ------------------------------------------------------------------------
+  async function copyText(str) {
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(value);
+        await navigator.clipboard.writeText(str);
         return true;
       }
-    } catch (_) {
-      // Fallback below
-    }
-
+    } catch (_) {}
+    const ta = document.createElement('textarea');
+    ta.value = str;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
     let ok = false;
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = value;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-9999px';
-      ta.style.left = '-9999px';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, value.length);
-      ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-    } catch (_) {
-      ok = false;
-    }
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
     return ok;
   }
 
-  function bindCopyButton(btn, labelEl, getText) {
-    if (!btn) return;
-    const defaultLabel = labelEl ? labelEl.textContent : btn.textContent;
-    let resetTimer = null;
-
+  function wireCopy(btnId, labelId, getter) {
+    const btn = document.getElementById(btnId);
+    const lbl = document.getElementById(labelId);
+    if (!btn || !lbl) return;
+    const orig = lbl.textContent;
+    let timer = null;
     btn.addEventListener('click', async () => {
-      const copied = await copyText(getText());
+      await copyText(getter(btn));
       btn.classList.add('is-copied');
-      setButtonLabel(btn, labelEl, copied ? 'Copied!' : 'Copy failed');
-      pulseScene(0.5);
-
-      if (resetTimer) window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(() => {
+      lbl.textContent = 'Copied!';
+      if (window.VDGBScene) window.VDGBScene.pulseBoost(0.45);
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
         btn.classList.remove('is-copied');
-        setButtonLabel(btn, labelEl, defaultLabel);
+        lbl.textContent = orig;
       }, 2000);
     });
   }
 
-  bindCopyButton(copyPhoneBtn, copyPhoneLabel, () => {
-    if (!copyPhoneBtn) return '+84362927723';
-    return (
-      copyPhoneBtn.getAttribute('data-copy') ||
-      copyPhoneBtn.getAttribute('data-phone') ||
-      '+84362927723'
-    );
-  });
-
-  bindCopyButton(copyDiscordBtn, copyDiscordLabel, () => {
-    if (!copyDiscordBtn) return 'vDgb_';
-    return copyDiscordBtn.getAttribute('data-copy') || 'vDgb_';
-  });
-
-  bindCopyButton(copyInquiryBtn, copyInquiryLabel, () => {
-    if (!inquirySummary) return '';
-    const tag = inquirySummary.tagName ? inquirySummary.tagName.toLowerCase() : '';
-    return tag === 'textarea' || tag === 'input'
-      ? inquirySummary.value
-      : inquirySummary.textContent;
-  });
-
-  // --------------------------------------------------------------------------
-  // 8. Calm Liquid Glass Specular Sheen (--mx / --my only; zero tilt/jitter)
-  // --------------------------------------------------------------------------
-  if (finePointerQuery.matches && !reducedMotionQuery.matches) {
-    let activeSpotEl = null;
-    let latestX = 0;
-    let latestY = 0;
-    let pointerRaf = false;
-
-    function flushSheen() {
-      pointerRaf = false;
-      if (!activeSpotEl || !activeSpotEl.isConnected) return;
-      const rect = activeSpotEl.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      activeSpotEl.style.setProperty('--mx', (latestX - rect.left).toFixed(1) + 'px');
-      activeSpotEl.style.setProperty('--my', (latestY - rect.top).toFixed(1) + 'px');
-    }
-
-    document.addEventListener(
-      'pointermove',
-      (event) => {
-        if (event.pointerType === 'touch') return;
-        const target = event.target instanceof Element ? event.target : null;
-        activeSpotEl = target ? target.closest('.glass-card, .api-card') : null;
-        if (!activeSpotEl) return;
-        latestX = event.clientX;
-        latestY = event.clientY;
-        if (!pointerRaf) {
-          pointerRaf = true;
-          window.requestAnimationFrame(flushSheen);
-        }
-      },
-      { passive: true }
-    );
-
-    document.addEventListener('pointerleave', () => {
-      activeSpotEl = null;
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // 9. Scroll Reveal Choreography
-  // --------------------------------------------------------------------------
-  if (reducedMotionQuery.matches || !('IntersectionObserver' in window)) {
-    reveals.forEach((el) => el.classList.add('is-visible'));
-  } else {
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
-    );
-    reveals.forEach((el) => revealObserver.observe(el));
-  }
+  wireCopy('copy-phone', 'copy-phone-label', (b) => b.getAttribute('data-copy') || '+84362927723');
+  wireCopy('copy-discord', 'copy-discord-label', (b) => b.getAttribute('data-copy') || 'vDgb_');
+  wireCopy('copy-inquiry', 'copy-inquiry-label', () => (inquirySummary ? inquirySummary.value : ''));
 })();
